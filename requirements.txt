@@ -1,0 +1,38 @@
+# API
+fastapi
+uvicorn[standard]
+
+# Configuration / validation
+pydantic
+pydantic-settings
+python-dotenv
+
+# RAG
+langchain
+langchain-community
+langchain-openai
+
+# Observability
+langfuse
+
+# Vector database / embeddings
+chromadb
+sentence-transformers
+
+# Documents
+pymupdf
+
+# Dashboard
+streamlit
+pandas
+plotly
+
+# Evaluation
+scikit-learn
+
+# Testing
+pytest
+httpx
+
+# Development
+ruff

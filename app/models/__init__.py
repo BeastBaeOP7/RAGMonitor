@@ -1,14 +1,16 @@
 from .requests import QueryRequest
-from .responses import Citation, QueryResponse
+from .responses import GenerationResult, QueryContext
 from .retrieval import (
+    Context,
+    DocumentChunk,
     RetrievedDocument,
     RetrievalResult,
     RerankedDocument,
     RerankingResult,
 )
+from .evaluation import EvaluationScore, EvaluationResult
 from .telemetry import (
     CostMetrics,
-    EvaluationScore,
     FailureEvent,
     FailureType,
     LatencyMetrics,
@@ -20,14 +22,17 @@ from .telemetry import (
 
 __all__ = [
     "QueryRequest",
-    "Citation",
-    "QueryResponse",
+    "GenerationResult",
+    "QueryContext",
+    "Context",
+    "DocumentChunk",
     "RetrievedDocument",
     "RetrievalResult",
     "RerankedDocument",
     "RerankingResult",
     "CostMetrics",
     "EvaluationScore",
+    "EvaluationResult",
     "FailureEvent",
     "FailureType",
     "LatencyMetrics",

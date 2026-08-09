@@ -2,115 +2,114 @@ from contextlib import contextmanager
 from typing import Any, Iterator
 
 from langfuse import Langfuse
-from dotenv import load_dotenv
 
 from app.config.settings import get_settings
 
 
-load_dotenv()
-
-
-class TracingManager:
-    """Central interface between the application and Langfuse."""
+class LangfuseTracer:
+    """Central wrapper around the Langfuse v4 client."""
 
     def __init__(self) -> None:
         settings = get_settings()
 
-        if not settings.langfuse_public_key:
-            raise ValueError(
-                "LANGFUSE_PUBLIC_KEY is not configured. "
-                "Check your .env file."
-            )
-
-        if not settings.langfuse_secret_key:
-            raise ValueError(
-                "LANGFUSE_SECRET_KEY is not configured. "
-                "Check your .env file."
-            )
-
         self.client = Langfuse(
             public_key=settings.langfuse_public_key,
             secret_key=settings.langfuse_secret_key,
-            base_url=settings.langfuse_base_url,
+            base_url="https://cloud.langfuse.com",
         )
 
     @contextmanager
     def trace(
         self,
         name: str,
-        *,
-        input_data: Any = None,
+        input_data: Any | None = None,
         metadata: dict[str, Any] | None = None,
         version: str | None = None,
     ) -> Iterator[Any]:
-        """Create a root observation representing one application request."""
+        """Create a root Langfuse observation."""
 
         with self.client.start_as_current_observation(
-            as_type="span",
             name=name,
+            as_type="span",
             input=input_data,
             metadata=metadata,
             version=version,
-        ) as trace:
-            yield trace
+        ) as observation:
+            yield observation
 
     @contextmanager
     def span(
         self,
         name: str,
-        *,
-        input_data: Any = None,
+        input_data: Any | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> Iterator[Any]:
-        """Create a child span for a non-LLM operation."""
+        """Create a nested span observation."""
 
         with self.client.start_as_current_observation(
-            as_type="span",
             name=name,
+            as_type="span",
             input=input_data,
             metadata=metadata,
-        ) as span:
-            yield span
+        ) as observation:
+            yield observation
 
     @contextmanager
     def generation(
         self,
         name: str,
-        *,
-        model: str | None = None,
-        input_data: Any = None,
+        model: str,
+        input_data: Any | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> Iterator[Any]:
-        """Create a generation observation for an LLM operation."""
+        """Create a nested LLM generation observation."""
 
         with self.client.start_as_current_observation(
-            as_type="generation",
             name=name,
+            as_type="generation",
             model=model,
             input=input_data,
             metadata=metadata,
-        ) as generation:
-            yield generation
+        ) as observation:
+            yield observation
 
     def get_current_trace_id(self) -> str | None:
-        """Return the active Langfuse trace ID."""
+        """Get the active Langfuse trace ID."""
 
         return self.client.get_current_trace_id()
 
-    def get_trace_url(self, trace_id: str | None = None) -> str:
-        """Return a URL for inspecting a trace in Langfuse."""
+    def get_current_observation_id(self) -> str | None:
+        """Get the active observation ID."""
 
-        return self.client.get_trace_url(trace_id=trace_id)
+        return self.client.get_current_observation_id()
+
+    def get_trace_url(
+        self,
+        trace_id: str | None = None,
+    ) -> str | None:
+        """Get the URL for a Langfuse trace."""
+
+        return self.client.get_trace_url(
+            trace_id=trace_id,
+        )
 
     def flush(self) -> None:
-        """Flush pending telemetry to Langfuse."""
+        """Flush pending Langfuse events."""
 
         self.client.flush()
 
+    def score(self, name: str, value: float, comment: str | None = None) -> None:
+        """Add an evaluation score to the active trace."""
+        self.client.score_current_trace(
+            name=name,
+            value=value,
+            comment=comment,
+        )
+
     def shutdown(self) -> None:
-        """Shutdown the Langfuse client cleanly."""
+        """Shutdown the Langfuse client."""
 
         self.client.shutdown()
 
 
-tracer = TracingManager()
+tracer = LangfuseTracer()

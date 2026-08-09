@@ -36,3 +36,6 @@ httpx
 
 # Development
 ruff
+
+#Langchain
+langchain-text-splitters

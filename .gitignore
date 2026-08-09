@@ -28,3 +28,12 @@ data/embeddings/
 # Secrets
 *.pem
 *.key
+# Tests
+tests/
+
+# Local/source documents
+data/documents/.
+
+
+# Local/source documents
+data/documents/

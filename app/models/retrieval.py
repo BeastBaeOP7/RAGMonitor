@@ -1,6 +1,13 @@
 from pydantic import BaseModel, Field
 
 
+class DocumentChunk(BaseModel):
+    document_id: str
+    chunk_id: str
+    content: str
+    metadata: dict = Field(default_factory=dict)
+
+
 class RetrievedDocument(BaseModel):
     document_id: str
     content: str
@@ -22,3 +29,9 @@ class RerankedDocument(RetrievedDocument):
 class RerankingResult(BaseModel):
     documents: list[RerankedDocument]
     latency_ms: float = 0.0
+
+
+class Context(BaseModel):
+    chunks: list[RerankedDocument] = Field(default_factory=list)
+    total_characters: int = 0
+    truncated: bool = False

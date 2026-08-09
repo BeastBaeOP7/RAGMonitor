@@ -2,6 +2,8 @@ from enum import Enum
 
 from pydantic import BaseModel, Field
 
+from app.models.evaluation import EvaluationScore
+
 
 class Stage(str, Enum):
     QUERY = "query"
@@ -19,6 +21,10 @@ class FailureType(str, Enum):
     RERANKING_FAILURE = "reranking_failure"
     CONTEXT_FAILURE = "context_failure"
     LLM_FAILURE = "llm_failure"
+    RETRIEVAL = "retrieval"
+    RERANKING = "reranking"
+    CONTEXT = "context"
+    GENERATION = "generation"
     CITATION_FAILURE = "citation_failure"
     VALIDATION_FAILURE = "validation_failure"
     TIMEOUT = "timeout"
@@ -48,15 +54,10 @@ class FailureEvent(BaseModel):
     failure_type: FailureType
     stage: Stage
     message: str
+    failed: bool = True
+    evidence: dict = Field(default_factory=dict)
     trace_id: str | None = None
     request_id: str | None = None
-
-
-class EvaluationScore(BaseModel):
-    name: str
-    value: float
-    evaluator: str
-    reason: str | None = None
 
 
 class StageTelemetry(BaseModel):
